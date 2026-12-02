@@ -13,11 +13,28 @@
     <p id="error"></p>
   </main>
   <script>
+    // SMART Health IT R4 launch options:
+    // Index 0: 2 = patient-standalone (triggers patient login/picker)
+    // Index 15: 0 = do not skip login/picker screen
+    var launchOptions = [
+      2, "", "", "",
+      0, 0, 0,
+      "", "", "", "", "", "", "",
+      0, 0, ""
+    ];
+
+    var encoded = btoa(JSON.stringify(launchOptions))
+      .replace(/=+$/g, "")
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_");
+
+    var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/" + encoded + "/fhir";
+
     FHIR.oauth2.authorize({
       clientId: "my_web_app",
       scope: "launch/patient openid fhirUser patient/Patient.read",
       redirectUri: "index.html",
-      iss: "https://launch.smarthealthit.org/v/r4/fhir"
+      iss: sandboxIss
     }).catch(function (error) {
       document.querySelector("h1").textContent = "Could not start sign-in";
       document.getElementById("error").textContent = error.message || String(error);
