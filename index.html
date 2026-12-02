@@ -45,6 +45,9 @@
     // restores that session on later visits. It rejects when nobody is signed in.
     FHIR.oauth2.ready()
       .then(function (client) {
+        if (!client.patient || !client.patient.id) {
+          throw new Error("No patient was selected during sign-in. Click Sign in and choose a patient.");
+        }
         return client.patient.read();
       })
       .then(showPatient)
