@@ -9,13 +9,21 @@
 <body>
   <p id="status">Connecting to your health record...</p>
   <script>
-    // Request authorization with Patient and Observation read scopes
-    FHIR.oauth2.authorize({
+    const params = new URLSearchParams(window.location.search);
+    const hasIss = params.has("iss");
+
+    const authOptions = {
       clientId: "my_web_app",
       scope: "launch/patient openid fhirUser patient/Patient.read patient/Observation.read",
-      redirectUri: "index.html",
-      fhirServiceUrl: "https://launch.smarthealthit.org/v/r4/fhir"
-    }).catch(function (err) {
+      redirectUri: "index.html"
+    };
+
+    // If opened directly without ?iss= from the SMART Launcher, point to the R4 sandbox
+    if (!hasIss) {
+      authOptions.fhirServiceUrl = "https://launch.smarthealthit.org/v/r4/fhir";
+    }
+
+    FHIR.oauth2.authorize(authOptions).catch(function (err) {
       document.getElementById("status").textContent = "Launch failed: " + err.message;
     });
   </script>
