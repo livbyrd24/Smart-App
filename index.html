@@ -639,6 +639,13 @@
         return;
       }
 
+      if (!client.patient || !client.patient.id) {
+        loadingEl.classList.add("hidden");
+        signedOutView.classList.remove("hidden");
+        showError("No patient was selected during sign-in. Click Sign in and choose a patient.");
+        return;
+      }
+
       try {
         const patient = await client.patient.read();
         renderPatientIdentity(patient);
@@ -647,7 +654,8 @@
       } catch (err) {
         loadingEl.classList.add("hidden");
         signedOutView.classList.remove("hidden");
-        showError("Unable to load your patient profile. Please sign in again.");
+        const detail = err && err.message ? ` (${err.message})` : "";
+        showError(`Unable to load your patient profile${detail}. Please sign in again.`);
         return;
       }
 
@@ -667,7 +675,6 @@
   </script>
 </body>
 </html>
-
   
 
 
