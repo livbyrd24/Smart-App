@@ -292,6 +292,8 @@
   </main>
 
   <script>
+    const LOINC_SYSTEM = "http://loinc.org";
+
     const LOINC_CODES = {
       HEIGHT: "8302-2",
       BP_PANEL: "85354-9",
@@ -507,13 +509,14 @@
         LOINC_CODES.BP_DIASTOLIC,
         LOINC_CODES.HDL,
         LOINC_CODES.LDL
-      ].join(",");
+      ]
+        .map((code) => `${LOINC_SYSTEM}|${code}`)
+        .join(",");
 
       const query = new URLSearchParams({
         patient: client.patient.id,
         code: codes,
-        _sort: "-date",
-        _count: "50"
+        _count: "100"
       });
 
       const bundle = await client.request(`Observation?${query.toString()}`);
@@ -630,6 +633,9 @@
       } catch (err) {
         loadingEl.classList.add("hidden");
         signedOutView.classList.remove("hidden");
+        if (window.location.search.includes("code=") || window.location.search.includes("error=")) {
+          showError("Sign-in could not be completed: " + err.message);
+        }
         return;
       }
 
@@ -661,5 +667,9 @@
   </script>
 </body>
 </html>
- 
+
   
+
+
+
+
