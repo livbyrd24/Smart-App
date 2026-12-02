@@ -1,89 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in | SMART Patient App</title>
-  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      margin: 2rem auto;
-      padding: 0 1rem;
-      max-width: 40rem;
-      line-height: 1.5;
-      color: #14202b;
-      background: #f6f8fa;
-    }
-    main {
-      background: #ffffff;
-      border: 1px solid #d0dae3;
-      border-radius: 8px;
-      padding: 1.5rem;
-    }
-    h1 {
-      margin-top: 0;
-      font-size: 1.5rem;
-    }
-    .error {
-      color: #8a1f1f;
-      font-weight: 600;
-    }
-    a {
-      color: #0b5cab;
-      font-weight: 600;
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Launching Patient Record...</title>
+  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 </head>
 <body>
-  <main>
-    <h1>Starting patient sign-in…</h1>
-    <p>You are leaving this page for the SMART sandbox. Sign in there as the patient, then the sandbox sends you back here.</p>
-    <p><a href="./">Back to the app</a></p>
-    <p id="error" class="error" hidden></p>
-  </main>
-  <script>
-    // Patient standalone against the SMART Health IT R4 sandbox.
-    // The sandbox reads the "/sim/..." segment and shows a patient login
-    // because the launch type is patient-standalone (the 3 below).
-    // A different iss on the query string wins, so the SMART Launcher can
-    // still start this same page.
-    var params = new URLSearchParams(location.search);
-    var launchOptions = [
-      3, "", "", "AUTO",
-      0, 0, 0,
-      "", "", "", "", "", "", "",
-      0, 1, ""
-    ];
+  <p id="status">Connecting to your health record...</p>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const hasIss = params.has("iss");
 
-    var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
-      + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
-      + "/fhir";
+    // Keep the exact required scope string
+    const scope = "launch/patient openid fhirUser patient/Patient.read patient/Observation.read";
 
-    var launchConfig = {
-      // Public client. The sandbox does not require a registered secret.
-      clientId: "my_web_app",
-      // launch/patient asks the sandbox to pick the patient during sign-in;
-      // patient/Observation.read allows reading the patient's observations.
-      scope: "launch/patient openid fhirUser patient/Patient.read patient/Observation.read",
-      // Must be this app's index.html. fhir-client turns the relative URL
-      // into the full GitHub Pages URL before sending it.
-      redirectUri: "index.html",
-      iss: params.get("iss") || sandboxIss
-    };
+    const authOptions = {
+      clientId: "my_web_app",
+      scope: scope,
+      redirectUri: "index.html"
+    };
 
-    if (params.get("launch")) {
-      launchConfig.launch = params.get("launch");
-    }
+    // Standalone launch (opened directly without ?iss= from the SMART Launcher)
+    if (!hasIss) {
+      authOptions.fhirServiceUrl = "https://launch.smarthealthit.org/v/r4/fhir";
+    }
 
-    // authorize() redirects the browser. Code after it does not run
-    // unless the sandbox cannot be reached.
-    FHIR.oauth2.authorize(launchConfig).catch(function (error) {
-      document.querySelector("h1").textContent = "Could not start sign-in";
-      var errorNode = document.getElementById("error");
-      errorNode.hidden = false;
-      errorNode.textContent = error && error.message ? error.message : String(error);
-    });
-  </script>
+    FHIR.oauth2.authorize(authOptions).catch(function (err) {
+      document.getElementById("status").textContent = "Launch failed: " + err.message;
+    });
+  </script>
 </body>
 </html>
