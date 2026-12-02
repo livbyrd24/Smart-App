@@ -3,25 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Launching Patient Record...</title>
+  <title>Connecting to EHR...</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 </head>
 <body>
-  <p id="status">Connecting to your health record...</p>
+  <p id="status">Connecting to EHR...</p>
   <script>
+    // Clear any stale SMART session state so old tokens do not cause a redirect loop
+    sessionStorage.clear();
+
     const params = new URLSearchParams(window.location.search);
     const hasIss = params.has("iss");
 
-    // Keep the exact required scope string
-    const scope = "launch/patient openid fhirUser patient/Patient.read patient/Observation.read";
+    // Build an explicit full redirect URL to index.html on GitHub Pages
+    const redirectUri = new URL("index.html", window.location.href).href;
 
     const authOptions = {
       clientId: "my_web_app",
-      scope: scope,
-      redirectUri: "index.html"
+      scope: "launch/patient openid fhirUser patient/Patient.read patient/Observation.read",
+      redirectUri: redirectUri
     };
 
-    // Standalone launch (opened directly without ?iss= from the SMART Launcher)
+    // Standalone launch fallback when opened directly without ?iss= from the SMART Launcher
     if (!hasIss) {
       authOptions.fhirServiceUrl = "https://launch.smarthealthit.org/v/r4/fhir";
     }
