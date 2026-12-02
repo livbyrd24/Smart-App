@@ -14,15 +14,13 @@
   </main>
   <script>
     // Patient standalone against the SMART Health IT R4 sandbox.
-    // The sandbox reads the "/sim/..." segment and shows a patient login
-    // because the launch type is patient-standalone (the 3 below).
-    // A different iss on the query string wins, so the SMART Launcher can
-    // still start this same page.
+    // The 3 sets patient-standalone launch; empty string and 0 ensure
+    // the sandbox always stops on the patient picker screen.
     var launchOptions = [
-      3, "", "", "AUTO",
+      3, "", "", "",
       0, 0, 0,
       "", "", "", "", "", "", "",
-      0, 1, ""
+      0, 0, ""
     ];
 
     var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
