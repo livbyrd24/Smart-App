@@ -240,9 +240,10 @@
     }
 
     function medicationName(resource) {
-      return codeText(resource.medicationCodeableConcept)
+      var name = codeText(resource.medicationCodeableConcept)
         || (resource.medicationReference && resource.medicationReference.display)
         || "Medication";
+      return name + " (" + (resource.status || "active") + ")";
     }
 
     function formatName(patient) {
